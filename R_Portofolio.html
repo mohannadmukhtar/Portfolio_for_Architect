@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rafat — Architecture Student | Shoubra University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --text: #0f0f0d;
+    --text-muted: #6b6b65;
+    --border: #d8d5ce;
+    --accent: #c8a96e;
+    --accent-dark: #a8883e;
+    --nav-bg: rgba(245,243,239,0.92);
+    --card-bg: #ffffff;
+    --overlay: rgba(15,15,13,0.55);
+    --skill-bg: #ede9e1;
+  }
+  [data-theme="dark"] {
+    --bg: #0d0d0b;
+    --surface: #161613;
+    --text: #f0ede6;
+    --text-muted: #8a8a82;
+    --border: #2a2a25;
+    --accent: #c8a96e;
+    --accent-dark: #e8c98e;
+    --nav-bg: rgba(13,13,11,0.92);
+    --card-bg: #161613;
+    --overlay: rgba(0,0,0,0.65);
+    --skill-bg: #1e1e1a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    transition: background 0.4s, color 0.4s;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+    backdrop-filter: blur(14px);
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5vw;
+    height: 64px;
+    transition: background 0.4s, border-color 0.4s;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links {
+    display: flex; gap: 2.4rem; list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1px; background: var(--accent);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-right { display: flex; align-items: center; gap: 1.2rem; }
+
+  /* Dark mode toggle */
+  .theme-toggle {
+    width: 38px; height: 20px;
+    background: var(--border);
+    border-radius: 10px;
+    border: none; cursor: pointer;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .theme-toggle::after {
+    content: '';
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--accent);
+    border-radius: 50%;
+    transition: transform 0.3s;
+  }
+  [data-theme="dark"] .theme-toggle::after { transform: translateX(18px); }
+
+  .hamburger {
+    display: none; flex-direction: column;
+    gap: 5px; cursor: pointer; background: none; border: none;
+  }
+  .hamburger span {
+    display: block; width: 22px; height: 1.5px;
+    background: var(--text); transition: all 0.3s;
+  }
+
+  /* mobile menu */
+  .mobile-menu {
+    position: fixed; top: 64px; left: 0; right: 0;
+    background: var(--nav-bg);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    display: none;
+    flex-direction: column;
+    padding: 2rem 5vw;
+    gap: 1.6rem;
+    z-index: 99;
+    transform: translateY(-10px);
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+  }
+  .mobile-menu.open { display: flex; opacity: 1; transform: translateY(0); }
+  .mobile-menu a {
+    text-decoration: none;
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #1a1a15 0%, #2d2b22 40%, #3a3528 70%, #1e1c15 100%);
+  }
+  /* architectural grid overlay */
+  .hero-grid-overlay {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(200,169,110,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,169,110,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridShift 20s ease-in-out infinite alternate;
+  }
+  @keyframes gridShift {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 30px 20px, 20px 30px; }
+  }
+  .hero-geometric {
+    position: absolute; right: 0; top: 0;
+    width: 55vw; height: 100%;
+    clip-path: polygon(20% 0%, 100% 0%, 100% 100%, 0% 100%);
+    overflow: hidden;
+  }
+  .hero-geo-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+    filter: grayscale(30%) contrast(1.1);
+    transform: scale(1.05);
+    transition: transform 8s ease;
+  }
+  #hero:hover .hero-geo-img { transform: scale(1.0); }
+  .hero-geo-gradient {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, #1a1a15 0%, transparent 50%);
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 0 5vw;
+    padding-top: 80px;
+    max-width: 700px;
+  }
+  .hero-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.6rem;
+    display: flex; align-items: center; gap: 1rem;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block; width: 40px; height: 1px;
+    background: var(--accent);
+  }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 12vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: #f0ede6;
+    animation: fadeUp 0.8s ease 0.4s both;
+  }
+  .hero-name em {
+    color: var(--accent);
+    font-style: normal;
+    display: block;
+  }
+  .hero-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+    font-style: italic;
+    color: rgba(240,237,230,0.65);
+    margin-top: 1.8rem;
+    line-height: 1.55;
+    max-width: 480px;
+    animation: fadeUp 0.8s ease 0.6s both;
+  }
+  .hero-cta {
+    display: flex; gap: 1.2rem; margin-top: 3rem;
+    flex-wrap: wrap;
+    animation: fadeUp 0.8s ease 0.8s both;
+  }
+  .btn-primary {
+    padding: 0.85rem 2.2rem;
+    background: var(--accent);
+    color: #0f0f0d;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 500;
+    border: none; cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    display: inline-flex; align-items: center; gap: 0.6rem;
+  }
+  .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+  .btn-outline {
+    padding: 0.85rem 2.2rem;
+    background: transparent;
+    color: rgba(240,237,230,0.8);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 400;
+    border: 1px solid rgba(240,237,230,0.3);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+    display: inline-flex; align-items: center; gap: 0.6rem;
+  }
+  .btn-outline:hover {
+    border-color: var(--accent); color: var(--accent); transform: translateY(-2px);
+  }
+  .hero-stats {
+    position: absolute; bottom: 3rem; left: 5vw; right: 5vw;
+    display: flex; gap: 3rem;
+    z-index: 2;
+    animation: fadeUp 0.8s ease 1s both;
+  }
+  .hero-stat { border-left: 1px solid rgba(200,169,110,0.4); padding-left: 1rem; }
+  .hero-stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.2rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(240,237,230,0.45);
+    margin-top: 0.3rem;
+  }
+  .scroll-indicator {
+    position: absolute; bottom: 3rem; right: 5vw; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    animation: fadeIn 1s ease 1.2s both;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.4; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+  .scroll-text {
+    font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: rgba(200,169,110,0.6);
+    writing-mode: vertical-rl;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  /* ── SECTION COMMONS ── */
+  section { padding: 7rem 5vw; }
+  .section-label {
+    font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .section-label::before {
+    content: ''; width: 30px; height: 1px; background: var(--accent);
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--text);
+  }
+  .section-title em { color: var(--accent); font-style: italic; }
+  .divider {
+    width: 50px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 1.8rem 0;
+  }
+
+  /* reveal animation */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── ABOUT ── */
+  #about { background: var(--surface); padding: 5rem 5vw; }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 3rem;
+    align-items: center;
+    margin-top: 4rem;
+  }
+  .about-image-wrap {
+    position: relative;
+  }
+  .about-img-frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    max-width: 100%;
+  }
+  .about-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(20%);
+    transition: transform 0.5s ease, filter 0.5s ease;
+  }
+  .about-img-frame:hover .about-img { transform: scale(1.04); filter: grayscale(0%); }
+  .about-accent-box {
+    position: absolute; bottom: -1.5rem; right: -1.5rem;
+    width: 60%; height: 50%;
+    border: 1px solid var(--accent);
+    z-index: -1;
+  }
+  .about-accent-box2 {
+    position: absolute; top: -1rem; left: -1rem;
+    width: 40%; height: 30%;
+    background: var(--accent);
+    opacity: 0.12;
+    z-index: -1;
+  }
+  .about-text { }
+  .about-bio {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+  .about-bio strong { color: var(--text); font-weight: 500; }
+  .about-philosophy {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    color: var(--text);
+    border-left: 2px solid var(--accent);
+    padding-left: 1.5rem;
+    margin: 2rem 0;
+    line-height: 1.6;
+  }
+  .about-tags {
+    display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem;
+  }
+  .tag {
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── PROJECTS ── */
+  #projects { background: var(--bg); }
+  .projects-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  /* Stacked full-width cards — one per row, always */
+  .projects-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .project-card {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--card-bg);
+  }
+
+  /* The inner box: image + overlays live here.
+     Width is always 100%. Height adapts by aspect-ratio so
+     the photo NEVER gets cropped or leaves white space. */
+  .project-card-inner {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Each card picks its natural ratio so the full image shows */
+  .project-card--landscape .project-card-inner { aspect-ratio: 16 / 9; }
+  .project-card--portrait  .project-card-inner { aspect-ratio: auto; min-height: 300px; }
+
+  /* IMAGE: fills landscape card perfectly */
+  .project-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+    filter: brightness(0.88);
+  }
+
+  /* Portrait card: let the image define its own full height */
+  .project-card--portrait .project-card-inner {
+    background: #0d0d0b;
+    /* override the aspect-ratio so height = natural image height */
+    aspect-ratio: unset;
+    height: auto;
+  }
+  .project-card--portrait .project-card-inner .project-img {
+    position: relative;
+    inset: unset;
+    width: 100%;
+    height: auto;
+    object-fit: unset;
+    display: block;
+  }
+  /* keep overlay + info pinned to bottom for portrait card */
+  .project-card--portrait .project-overlay,
+  .project-card--portrait .project-year,
+  .project-card--portrait .project-info,
+  .project-card--portrait .project-arrow {
+    position: absolute;
+  }
+  .project-card:hover .project-img { transform: scale(1.07); }
+  .project-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,8,0.85) 0%, rgba(10,10,8,0.2) 50%, transparent 100%);
+    transition: opacity 0.4s;
+  }
+  .project-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 1.8rem 1.5rem;
+    transform: translateY(20%);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+  .project-card:hover .project-info { transform: translateY(0); }
+  .project-cat {
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.4rem;
+  }
+  .project-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+    font-weight: 400;
+    color: #f0ede6;
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+  }
+  .project-desc {
+    font-size: 0.8rem;
+    color: rgba(240,237,230,0.65);
+    line-height: 1.6;
+    max-width: 320px;
+    opacity: 0;
+    transition: opacity 0.3s ease 0.1s;
+  }
+  .project-card:hover .project-desc { opacity: 1; }
+  .project-arrow {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    width: 40px; height: 40px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.3s, transform 0.3s;
+    color: #0f0f0d;
+    font-size: 1rem;
+  }
+  .project-card:hover .project-arrow { opacity: 1; transform: translateY(0); }
+  .project-year {
+    position: absolute; top: 1.5rem; left: 1.5rem;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; color: rgba(200,169,110,0.25);
+    line-height: 1;
+  }
+
+  /* Project Modal */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 200;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 3rem 1rem;
+    backdrop-filter: blur(8px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    max-width: 900px; width: 100%;
+    position: relative;
+    animation: modalIn 0.4s cubic-bezier(0.4,0,0.2,1) both;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(40px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .modal-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: none; border: none; cursor: pointer;
+    color: var(--text); font-size: 1.4rem; z-index: 2;
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+  .modal-hero {
+    width: 100%; height: 380px; object-fit: contain;
+  }
+  .modal-body { padding: 3rem; }
+  .modal-meta {
+    display: flex; gap: 2rem; margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .modal-meta-item {
+    font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .modal-meta-item span { color: var(--accent); display: block; margin-bottom: 0.2rem; }
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem; font-weight: 300;
+    color: var(--text); margin-bottom: 1rem;
+  }
+  .modal-desc {
+    font-size: 0.95rem; line-height: 1.8;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+  .modal-tools {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem;
+  }
+  .modal-tool {
+    padding: 0.3rem 0.8rem;
+    background: var(--skill-bg);
+    font-size: 0.68rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .modal-process { margin-top: 2rem; }
+  .modal-process-title {
+    font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1rem;
+  }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  }
+  .process-step {
+    padding: 1.2rem;
+    background: var(--skill-bg);
+    text-align: center;
+  }
+  .process-step-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; color: var(--accent); line-height: 1;
+  }
+  .process-step-name {
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted); margin-top: 0.3rem;
+  }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--surface); }
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 3rem;
+    margin-top: 4rem;
+  }
+  .skills-category { }
+  .skills-cat-title {
+    font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1.5rem;
+  }
+  .skill-item {
+    margin-bottom: 1.4rem;
+  }
+  .skill-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 0.5rem;
+  }
+  .skill-name {
+    font-size: 0.85rem; letter-spacing: 0.04em; color: var(--text);
+  }
+  .skill-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.1rem; color: var(--accent);
+  }
+  .skill-bar {
+    height: 2px; background: var(--border); position: relative; overflow: hidden;
+  }
+  .skill-fill {
+    position: absolute; top: 0; left: 0; height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .skill-dots {
+    display: flex; gap: 4px; margin-top: 0.8rem;
+  }
+  .skill-dot {
+    width: 6px; height: 6px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .skill-dot.filled { background: var(--accent); }
+
+  /* ── SERVICES ── */
+  #services { background: var(--bg); }
+  .services-intro {
+    max-width: 600px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    line-height: 1.75;
+    color: var(--text-muted);
+    margin-bottom: 4rem;
+  }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0;
+    border: 1px solid var(--border);
+  }
+  .service-card {
+    padding: 2.8rem 2.5rem;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    transition: background 0.3s;
+    overflow: hidden;
+  }
+  .service-card:last-child { border-right: none; }
+  .service-card::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    transform-origin: left;
+  }
+  .service-card:hover::before { transform: scaleX(1); }
+  .service-card:hover { background: var(--surface); }
+  .service-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem; color: var(--border);
+    line-height: 1; margin-bottom: 1rem;
+    transition: color 0.3s;
+  }
+  .service-card:hover .service-num { color: var(--accent); opacity: 0.3; }
+  .service-icon {
+    font-size: 1.8rem; margin-bottom: 1rem;
+    transition: transform 0.3s;
+  }
+  .service-card:hover .service-icon { transform: scale(1.15); }
+  .service-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; font-weight: 400;
+    color: var(--text); margin-bottom: 0.8rem;
+  }
+  .service-desc {
+    font-size: 0.85rem; line-height: 1.75;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+  }
+  .service-list {
+    list-style: none;
+    font-size: 0.78rem; color: var(--text-muted);
+  }
+  .service-list li {
+    padding: 0.3rem 0;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .service-list li::before {
+    content: ''; width: 12px; height: 1px; background: var(--accent);
+  }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials { background: var(--surface); overflow: hidden; }
+  .testimonials-container {
+    display: flex;
+    gap: 2rem;
+    margin-top: 3rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .testimonials-container::-webkit-scrollbar { display: none; }
+  .testimonial-card {
+    min-width: 380px;
+    padding: 2.5rem;
+    background: var(--bg);
+    border-left: 2px solid var(--accent);
+    scroll-snap-align: start;
+    flex-shrink: 0;
+  }
+  .testimonial-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-style: italic;
+    line-height: 1.7; color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .testimonial-author {
+    font-size: 0.75rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .testimonial-author strong {
+    display: block; color: var(--text); margin-bottom: 0.2rem;
+  }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--bg); }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 6rem;
+    margin-top: 4rem;
+    align-items: start;
+  }
+  .contact-info { }
+  .contact-info p {
+    font-size: 0.95rem; line-height: 1.8;
+    color: var(--text-muted); margin-bottom: 2.5rem;
+  }
+  .contact-item {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    margin-bottom: 1.6rem;
+  }
+  .contact-icon {
+    width: 42px; height: 42px;
+    background: var(--skill-bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+    border: 1px solid var(--border);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .contact-item:hover .contact-icon {
+    background: var(--accent); border-color: var(--accent);
+  }
+  .contact-detail-label {
+    font-size: 0.65rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 0.2rem;
+  }
+  .contact-detail-val {
+    font-size: 0.9rem; color: var(--text);
+  }
+  .social-links {
+    display: flex; gap: 0.8rem; margin-top: 2rem;
+  }
+  .social-link {
+    width: 40px; height: 40px;
+    background: none; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; color: var(--text-muted);
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .social-link:hover {
+    background: var(--accent); border-color: var(--accent); color: #0f0f0d;
+  }
+  .contact-form { }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .form-group { margin-bottom: 1.4rem; }
+  .form-label {
+    display: block;
+    font-size: 0.68rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--text-muted);
+    margin-bottom: 0.6rem;
+  }
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.85rem 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--accent);
+  }
+  .form-textarea { resize: vertical; min-height: 130px; }
+  .form-submit {
+    display: flex; align-items: center; gap: 0.8rem;
+    margin-top: 0.5rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 3rem 5vw;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; letter-spacing: 0.12em;
+    color: var(--text); text-decoration: none;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy {
+    font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.05em;
+  }
+  .footer-links {
+    display: flex; gap: 1.8rem;
+  }
+  .footer-links a {
+    text-decoration: none; font-size: 0.72rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-muted); transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ── RESPONSIVE ── */
+
+  @media (max-width: 1024px) {
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .about-img-frame { padding-bottom: 65%; }
+    .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .process-steps { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero-geometric { display: none; }
+    .hero-stats { display: none; }
+    .scroll-indicator { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: 1fr; }
+    .service-card { border-right: none; }
+    .testimonial-card { min-width: 300px; }
+    section { padding: 5rem 5vw; }
+    .project-card--landscape .project-card-inner { aspect-ratio: 4 / 3; }
+  }
+
+  @media (max-width: 480px) {
+    .hero-cta { flex-direction: column; }
+    .btn-primary, .btn-outline { width: 100%; justify-content: center; }
+    .modal-hero { height: 220px; }
+    .modal-body { padding: 1.5rem; }
+    .process-steps { grid-template-columns: repeat(2, 1fr); }
+    .project-card--landscape .project-card-inner { aspect-ratio: 3 / 2; }
+    .project-info { padding: 1.2rem 1rem; }
+  }
+
+  /* ── CURSOR ── */
+  /* Custom cursor disabled */
+
+  /* notification */
+  .notification {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--accent); color: #0f0f0d;
+    padding: 1rem 1.5rem;
+    font-size: 0.82rem; letter-spacing: 0.05em;
+    z-index: 300;
+    transform: translateY(20px); opacity: 0;
+    transition: all 0.4s;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .notification.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Notification -->
+<div class="notification" id="notification">✓ Message sent successfully!</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">RAAFAT<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode"></button>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobileMenu()">About</a>
+  <a href="#projects" onclick="closeMobileMenu()">Projects</a>
+  <a href="#skills" onclick="closeMobileMenu()">Skills</a>
+  <a href="#services" onclick="closeMobileMenu()">Services</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+</div>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-overlay"></div>
+  <div class="hero-geometric">
+    <img class="hero-geo-img"
+      src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1200&q=80"
+      alt="Architecture"
+      onerror="this.src='https://images.unsplash.com/photo-1431576901776-e539bd916ba2?w=1200&q=80'">
+    <div class="hero-geo-gradient"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Architecture Student & Designer</div>
+    <h1 class="hero-name">RAAFAT HAMED<span></span></h1>
+    <p class="hero-tagline">Aspiring architect crafting innovative spaces and designs using AutoCAD. Passionate about creating functional and inspiring environments for communities.</p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">View Projects →</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">3+</div>
+      <div class="hero-stat-label">Years Study</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">1</div>
+      <div class="hero-stat-label">Project Completed</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">100%</div>
+      <div class="hero-stat-label">Dedication</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">AutoCAD</div>
+      <div class="hero-stat-label">Main Tool</div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Scroll</span>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about">
+  <div class="section-label">Who I Am</div>
+  <div class="about-grid">
+    <div class="about-image-wrap reveal">
+      <div class="about-img-frame">
+     <img class="about-img" src="https://i.ibb.co/PsqXYMQ8/rafat.png" alt="rafat" border="0"></a>
+      </div>
+    </div>
+    <div class="about-text">
+      <div class="section-title reveal">Student at <em>Faculty of Engineering At shoubra</em></div>
+      <div class="divider reveal"></div>
+      <p class="about-bio reveal">
+        I'm <strong>Rafat</strong>, an architecture student at the Faculty of Engineering, Shoubra University in Cairo. Currently pursuing my degree, I'm passionate about designing innovative and functional spaces that enhance community living.
+      </p>
+      <p class="about-bio reveal reveal-delay-1">
+        My design philosophy centers on creating sustainable, user-centered solutions that respond to context and community needs. Through hands-on projects and coursework, I'm developing expertise in CAD design, spatial planning, and architectural visualization.
+      </p>
+      <blockquote class="about-philosophy reveal reveal-delay-2">
+        "As a young architect, I believe that great design starts with understanding people and their needs — creating spaces where communities can thrive."
+      </blockquote>
+      <div class="about-tags reveal reveal-delay-3">
+        <span class="tag">AutoCAD</span>
+        <span class="tag">Spatial Design</span>
+        <span class="tag">Sustainability</span>
+        <span class="tag">Student Projects</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PROJECTS ── -->
+<section id="projects">
+  <div class="projects-header">
+    <div>
+      <div class="section-label">My Work</div>
+      <div class="section-title reveal">Featured <em>Project</em></div>
+    </div>
+  </div>
+  <div class="projects-grid" id="projectsGrid">
+
+    <div class="project-card reveal project-card--landscape" data-category="library">
+      <div class="project-card-inner">
+        <img class="project-img" src="https://i.ibb.co/NnNBVj4H/Screenshot-2026-05-04-180139.png" alt="Central Library in Obour City">
+        <div class="project-overlay"></div>
+        <div class="project-year">2025</div>
+        <div class="project-info">
+          <div class="project-cat">Public Library Design</div>
+          <div class="project-title">Central Library in Obour City</div>
+          <div class="project-desc">A comprehensive design for a modern central library in Obour City, focusing on community engagement, sustainable architecture, efficient space utilization, and accessibility for all visitors.</div>
+          <div style="margin-top: 1.5rem;">
+            <a href="javascript:void(0)" onclick="openProjectModal()" class="btn-primary" style="display: inline-flex;">View Project →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="project-card reveal project-card--portrait" data-category="residential">
+      <div class="project-card-inner">
+        <img class="project-img" src="https://i.ibb.co/My7yb8zk/Screenshot-2026-05-05-141905.png" alt="Student Residential in Aswan">
+        <div class="project-overlay"></div>
+        <div class="project-year">2025</div>
+        <div class="project-info">
+          <div class="project-cat">Residential Design</div>
+          <div class="project-title">Student Residential in Aswan</div>
+          <div class="project-desc">A comprehensive design for a student residential complex in Aswan, focusing on sustainable community living, efficient space planning, and cultural integration with the local environment.</div>
+          <div style="margin-top: 1.5rem;">
+            <a href="javascript:void(0)" onclick="openAswnResidentialModal()" class="btn-primary" style="display: inline-flex;">View Project →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── SKILLS ── -->
+<section id="skills">
+  <div class="section-label">Expertise</div>
+  <div class="section-title reveal">Tools & <em>Skills</em></div>
+  <div class="divider reveal"></div>
+  <div class="skills-grid">
+    <div class="skills-category reveal">
+      <div class="skills-cat-title">Design Software</div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">AutoCAD</span><span class="skill-pct">90%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">SketchUp</span><span class="skill-pct">75%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="75"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">Revit</span><span class="skill-pct">70%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="70"></div></div>
+      </div>
+    </div>
+    <div class="skills-category reveal reveal-delay-1">
+      <div class="skills-cat-title">Core Competencies</div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">Architectural Drawing</span><span class="skill-pct">85%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">Spatial Planning</span><span class="skill-pct">80%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">Technical Documentation</span><span class="skill-pct">78%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="78"></div></div>
+      </div>
+    </div>
+    <div class="skills-category reveal reveal-delay-2">
+      <div class="skills-cat-title">Design Concepts</div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">Sustainable Design</span><span class="skill-pct">80%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">Design Thinking</span><span class="skill-pct">82%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="82"></div></div>
+      </div>
+      <div class="skill-item">
+        <div class="skill-top"><span class="skill-name">Presentation Skills</span><span class="skill-pct">75%</span></div>
+        <div class="skill-bar"><div class="skill-fill" data-width="75"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="section-label">What I Offer</div>
+  <div class="section-title reveal">My <em>Services</em></div>
+  <p class="services-intro reveal">
+    As an architecture student with practical experience in CAD design, I offer services focused on creating thoughtful, sustainable designs using modern architectural tools and methodologies.
+  </p>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <div class="service-icon">🏛️</div>
+      <div class="service-title">Architectural Design</div>
+      <div class="service-desc">CAD-based architectural design services for residential and community projects, from concept to technical documentation.</div>
+      <ul class="service-list">
+        <li>Concept Design</li>
+        <li>Technical Drawings</li>
+        <li>Layout Planning</li>
+        <li>3D Visualization</li>
+      </ul>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <div class="service-icon">📐</div>
+      <div class="service-title">CAD Drafting</div>
+      <div class="service-desc">Professional AutoCAD drafting services including floor plans, elevations, sections, and technical documentation for architectural projects.</div>
+      <ul class="service-list">
+        <li>Floor Plans</li>
+        <li>Elevations & Sections</li>
+        <li>Construction Details</li>
+        <li>Technical Specs</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="section-label">Get In Touch</div>
+  <div class="section-title reveal">Let's <em>Connect</em></div>
+  <div class="contact-grid">
+    <div class="contact-info reveal">
+      <p>I'm always open to discussing architecture, design projects, collaboration opportunities, or just sharing ideas about sustainable design and community spaces.</p>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="contact-detail-label">Email</div>
+          <div class="contact-detail-val">rafathamed@gmail.com</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-detail-label">Phone</div>
+          <div class="contact-detail-val">+20 10 28564367</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">💬</div>
+        <div>
+          <div class="contact-detail-label">WhatsApp</div>
+          <div class="contact-detail-val"><a href="https://wa.me/201028564367" target="_blank" rel="noreferrer">+20 10 28564367</a></div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-detail-label">University</div>
+          <div class="contact-detail-val">Faculty of Engineering at Shoubra, Cairo</div>
+        </div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🕐</div>
+        <div>
+          <div class="contact-detail-label">Response Time</div>
+          <div class="contact-detail-val">Within 24 hours</div>
+        </div>
+      </div>
+      <div class="social-links">
+        <a class="social-link" href="https://www.facebook.com/share/18gzSJpSy4/" target="_blank" rel="noreferrer" title="Facebook">fb</a>
+        <a class="social-link" href="https://www.linkedin.com/in/raafat-hamed-aa2993322/" target="_blank" rel="noreferrer" title="LinkedIn">in</a>
+        <a class="social-link" href="https://wa.me/201028564367" target="_blank" rel="noreferrer" title="WhatsApp">wa</a>
+      </div>
+    </div>
+    <div class="contact-form reveal reveal-delay-2">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="fname">First Name</label>
+          <input class="form-input" type="text" id="fname" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-input" type="email" id="email" placeholder="your@email.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="service">Interested In</label>
+        <select class="form-select" id="service">
+          <option value="">Select topic</option>
+          <option>Design Collaboration</option>
+          <option>CAD Drafting</option>
+          <option>Architecture Discussion</option>
+          <option>Project Inquiry</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="subject">Subject</label>
+        <input class="form-input" type="text" id="subject" placeholder="What is this about?">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="message">Message</label>
+        <textarea class="form-textarea" id="message" placeholder="Tell me more about your thoughts or inquiry…"></textarea>
+      </div>
+      <div class="form-submit">
+        <button class="btn-primary" onclick="submitForm()" style="border:none;cursor:pointer;color:#0f0f0d;">Send Message →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <a href="#hero" class="footer-logo">RAFAT<span>.</span></a>
+  <div class="footer-copy">© 2025 Rafat. Architecture Student at Shoubra University. All rights reserved.</div>
+  <div class="footer-links">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<!-- ── PROJECT MODAL ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <img class="modal-hero" id="modalImg" src="" alt="">
+    <div class="modal-body">
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-tools" id="modalTools"></div>
+      <div class="modal-process">
+        <div class="modal-process-title">Design Process</div>
+        <div class="process-steps">
+          <div class="process-step"><div class="process-step-num">01</div><div class="process-step-name">Research</div></div>
+          <div class="process-step"><div class="process-step-num">02</div><div class="process-step-name">Concept</div></div>
+          <div class="process-step"><div class="process-step-num">03</div><div class="process-step-name">Development</div></div>
+          <div class="process-step"><div class="process-step-num">04</div><div class="process-step-name">Delivery</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PROJECT MODAL FUNCTION
+function openProjectModal() {
+  const imgUrl = 'https://i.ibb.co/zHJW0cBn/Screenshot-2026-05-05-141826.png';
+  document.getElementById('modalImg').src = imgUrl;
+  document.getElementById('modalImg').alt = 'Central Library in Obour City';
+  document.getElementById('modalMeta').innerHTML = `
+    <div class="modal-meta-item"><span>Category</span>Public Library Design</div>
+    <div class="modal-meta-item"><span>Year</span>2025</div>
+    <div class="modal-meta-item"><span>Location</span>Obour City, Egypt</div>
+  `;
+  document.getElementById('modalTitle').textContent = 'Central Library in Obour City';
+  document.getElementById('modalDesc').textContent = 'A modern public library design for Obour City, featuring innovative architectural solutions for community engagement, sustainable design principles, efficient space planning, and universal accessibility. This project demonstrates integration of contemporary design with functional library services.';
+  document.getElementById('modalTools').innerHTML = `
+    <span class="modal-tool">AutoCAD</span>
+    <span class="modal-tool">SketchUp</span>
+    <span class="modal-tool">Concept Design</span>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function closeModalOutside(event) {
+  if (event.target.id === 'modalOverlay') {
+    closeModal();
+  }
+}
+
+// ── ASWAN RESIDENTIAL PROJECT MODAL
+function openAswnResidentialModal() {
+  const imgUrl = 'https://i.ibb.co/Y4XGkGZG/Screenshot-2026-05-05-141813.png';
+  document.getElementById('modalImg').src = imgUrl;
+  document.getElementById('modalImg').alt = 'Student Residential in Aswan';
+  document.getElementById('modalMeta').innerHTML = `
+    <div class="modal-meta-item"><span>Category</span>Residential Design</div>
+    <div class="modal-meta-item"><span>Year</span>2025</div>
+    <div class="modal-meta-item"><span>Location</span>Aswan, Egypt</div>
+  `;
+  document.getElementById('modalTitle').textContent = 'Student Residential in Aswan';
+  document.getElementById('modalDesc').textContent = 'A comprehensive design for a student residential complex in Aswan, focusing on sustainable community living, efficient space planning, and cultural integration with the local environment. The project combines modern architectural design with respect for local heritage and environmental considerations.';
+  document.getElementById('modalTools').innerHTML = `
+    <span class="modal-tool">AutoCAD</span>
+    <span class="modal-tool">SketchUp</span>
+    <span class="modal-tool">Residential Design</span>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+// ── DARK MODE
+const themeToggle = document.getElementById('themeToggle');
+const saved = localStorage.getItem('rafat-theme') || 'light';
+document.documentElement.setAttribute('data-theme', saved);
+themeToggle.addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('rafat-theme', next);
+});
+
+// ── MOBILE MENU
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  mobileMenu.classList.toggle('open');
+});
+function closeMobileMenu() { mobileMenu.classList.remove('open'); }
+
+// ── SCROLL REVEAL
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Animate skill bars
+      entry.target.querySelectorAll('.skill-fill').forEach(fill => {
+        fill.style.width = fill.dataset.width + '%';
+      });
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+// Also observe skill fills directly
+document.querySelectorAll('.skill-item').forEach(el => {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelector('.skill-fill').style.width = e.target.querySelector('.skill-fill').dataset.width + '%';
+      }
+    });
+  }, { threshold: 0.5 });
+  obs.observe(el);
+});
+
+// ── CONTACT FORM
+function submitForm() {
+  const name = document.getElementById('fname').value;
+  const email = document.getElementById('email').value;
+  if (!name || !email) { alert('Please fill in at least your name and email.'); return; }
+  const n = document.getElementById('notification');
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3500);
+  document.getElementById('fname').value = '';
+  document.getElementById('email').value = '';
+  document.getElementById('message').value = '';
+  document.getElementById('subject').value = '';
+}
+
+// Nav active state on scroll
+window.addEventListener('scroll', () => {
+  const sections = ['about','projects','skills','services','contact'];
+  let current = '';
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && window.scrollY >= el.offsetTop - 100) current = id;
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current
+      ? 'var(--accent)' : '';
+  });
+});
+</script>
+</body>
+</html>
